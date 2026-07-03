@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>HIZERO 技术原理解释型 Meta 灵感素材拉片</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap');
+    :root {
+      --bg:#F5F7F4;
+      --ink:#102134;
+      --muted:#5b6b81;
+      --line:#d9e2eb;
+      --brand:#0F766E;
+      --brand2:#F97316;
+      --card:#fff;
+      --shadow:0 18px 40px rgba(13,34,66,.08);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; color:var(--ink);
+      background:
+        linear-gradient(180deg, #f5f7fb 0%, #eef2f7 100%);
+      font-family:"Noto Sans SC", system-ui, sans-serif;
+    }
+    .wrap { max-width:1480px; margin:0 auto; padding:24px 20px 56px; }
+    .hero {
+      padding:28px; border:1px solid #d7dee8; border-radius:28px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(249,251,254,.98) 100%);
+      box-shadow:0 18px 34px rgba(15, 30, 52, .06);
+    }
+    .eyebrow {
+      display:inline-flex; padding:7px 12px; border-radius:999px;
+      background:#eaf1fb;
+      color:#29558c;
+      font-size:.78rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    }
+    h1 {
+      margin:14px 0 0; font-size:clamp(1.8rem, 3.2vw, 3rem); line-height:1.08; letter-spacing:-.03em;
+      font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+    }
+    .sub { margin:12px 0 0; color:var(--muted); font-size:1rem; line-height:1.65; max-width:72ch; }
+    .hero-grid { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(320px, .75fr); gap:16px; margin-top:22px; align-items:start; }
+    .panel {
+      padding:18px; border:1px solid #d7dee8; border-radius:22px; background:rgba(255,255,255,.92); box-shadow:0 10px 24px rgba(15,30,52,.04);
+    }
+    .panel h2 { margin:0 0 10px; font-size:1rem; font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+    .hero-summary { display:grid; gap:14px; }
+    .report-meta {
+      display:grid; gap:12px;
+    }
+    .metric-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .metric { padding:14px; border:1px solid #dde5ee; border-radius:16px; background:#fff; }
+    .metric strong { display:block; font-size:1.35rem; font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+    .metric span { color:var(--muted); font-size:.82rem; }
+    .meta-list { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+    .meta-list li {
+      padding:12px 13px; border:1px solid #dde5ee; border-radius:14px; background:#fbfcfe;
+      color:#29415d; line-height:1.55; font-size:.9rem;
+    }
+    .meta-list strong { display:block; margin-bottom:4px; color:#102134; font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; }
+    .btn {
+      text-decoration:none; border-radius:12px; padding:10px 14px; font-weight:700; font-size:.92rem;
+      background:var(--brand); color:#fff; border:1px solid color-mix(in srgb, var(--brand) 65%, black);
+    }
+    .btn.alt { background:#fff; color:#16385f; border-color:#c0d0e2; }
+    .app-grid { display:grid; grid-template-columns:390px 1fr; gap:18px; margin-top:18px; align-items:start; }
+    .sidebar, .main { min-width:0; }
+    .sidebar { position:sticky; top:18px; align-self:start; }
+    .filters {
+      display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;
+    }
+    .filter-chip {
+      border:1px solid var(--line); background:#fff; color:#29415d; padding:7px 10px; border-radius:999px; font-size:.8rem; font-weight:700; cursor:pointer;
+    }
+    .filter-chip.is-active { background:color-mix(in srgb, var(--brand) 12%, white); border-color:color-mix(in srgb, var(--brand) 30%, var(--line)); }
+    .filter-chip:focus-visible, .tab:focus-visible, .video-card:focus-visible, .actions a:focus-visible {
+      outline:3px solid color-mix(in srgb, var(--brand) 35%, white); outline-offset:2px;
+    }
+    .video-list { display:grid; gap:12px; margin-top:14px; }
+    .video-card {
+      width:100%; text-align:left; cursor:pointer; display:grid; grid-template-columns:126px 1fr; gap:14px;
+      padding:14px; border-radius:20px; border:1px solid #d9e1eb; background:#fff; box-shadow:0 8px 20px rgba(15,30,52,.04);
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .video-card:hover, .video-card.is-active { transform:translateY(-1px); border-color:color-mix(in srgb, var(--brand) 36%, var(--line)); box-shadow:0 14px 28px rgba(13,34,66,.08); }
+    .video-thumb {
+      min-height:170px; border-radius:18px; background-size:cover; background-position:center; background-color:#0f1822;
+    }
+    .video-top { display:flex; gap:10px; align-items:center; }
+    .video-index {
+      width:34px; height:34px; display:grid; place-items:center; border-radius:12px;
+      background:color-mix(in srgb, var(--brand) 12%, white); color:color-mix(in srgb, var(--brand) 84%, black); font-weight:800;
+    }
+    .video-top strong { display:block; font-size:1rem; }
+    .video-top small { color:var(--muted); }
+    .video-summary { margin:10px 0 0; color:#30465f; line-height:1.58; font-size:.92rem; }
+    .video-meta, .media-meta {
+      display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;
+    }
+    .video-meta span, .media-meta span {
+      padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:#f6f9fc; color:#476079; font-size:.78rem; font-weight:600;
+    }
+    .detail-workspace {
+      display:none; padding:18px; border-radius:24px; border:1px solid #d7dee8; background:#fff; box-shadow:0 12px 28px rgba(15,30,52,.05); position:sticky; top:18px;
+    }
+    .detail-workspace.is-active { display:block; }
+    .workspace-head { display:flex; justify-content:space-between; gap:16px; margin-bottom:14px; }
+    .workspace-kicker { color:var(--muted); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .workspace-head h3 { margin:6px 0; font-size:1.5rem; font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+    .workspace-head p { margin:0; color:#31485f; line-height:1.58; }
+    .workspace-badges { display:flex; gap:8px; flex-wrap:wrap; }
+    .badge {
+      display:inline-flex; padding:7px 10px; border-radius:999px; border:1px solid #c7d7ea; background:#f8fbff; color:#26415f; font-size:.78rem; font-weight:700;
+    }
+    .badge.alt { background:color-mix(in srgb, var(--brand2) 20%, white); }
+    .workspace-grid { display:grid; grid-template-columns:340px 1fr; gap:16px; }
+    .video-shell { border-radius:18px; overflow:hidden; background:#0d1620; }
+    video { display:block; width:100%; aspect-ratio:9/16; background:#0d1620; }
+    .video-shell-fallback { padding:12px; background:#f8fbff; }
+    .video-shell-fallback img { display:block; width:min(100%, 240px); height:auto; margin:0 auto; border-radius:14px; }
+    .video-fallback-note { margin-top:10px; color:#5b6b81; font-size:.84rem; line-height:1.5; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .actions a {
+      text-decoration:none; border-radius:11px; border:1px solid #bfd0e5; padding:8px 11px; background:#f9fcff; color:#16385f; font-size:.82rem; font-weight:700;
+    }
+    .actions a:last-child { background:color-mix(in srgb, var(--brand2) 18%, white); }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .tab {
+      border:1px solid var(--line); background:#f6f9fc; color:#27405c; padding:9px 12px; border-radius:12px; font-weight:700; cursor:pointer;
+    }
+    .tab.is-active { background:color-mix(in srgb, var(--brand) 12%, white); border-color:color-mix(in srgb, var(--brand) 30%, var(--line)); color:color-mix(in srgb, var(--brand) 84%, black); }
+    .tab-panel { display:none; }
+    .tab-panel.is-active { display:block; }
+    .spotlight {
+      padding:16px; border-radius:18px; border:1px solid color-mix(in srgb, var(--brand) 22%, var(--line)); background:linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, white) 0%, white 100%);
+    }
+    .spotlight-label { display:inline-block; font-size:.76rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:color-mix(in srgb, var(--brand) 84%, black); }
+    .spotlight p { margin:8px 0 0; line-height:1.65; }
+    .detail-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-top:12px; }
+    .detail-card { padding:14px; border-radius:16px; border:1px solid var(--line); background:#fff; }
+    .detail-card h4 { margin:0 0 8px; font-size:.94rem; font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+    .detail-card p, .detail-card ul { margin:0; line-height:1.6; color:#2d4258; font-size:.88rem; }
+    .detail-wide { margin-top:12px; }
+    .mini-list { padding-left:18px; }
+    .empty { color:var(--muted); }
+    .action-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .action-card { padding:14px; border-radius:16px; border:1px solid var(--line); background:#fbfdff; }
+    .action-label { display:block; font-size:.74rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#4f647c; }
+    .action-card p { margin:8px 0 0; line-height:1.58; font-size:.9rem; white-space:pre-line; }
+    .brief-block { display:grid; gap:10px; margin-top:8px; }
+    .brief-section { padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .brief-section h5 { margin:0 0 6px; font-size:.82rem; font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+    .brief-section p, .brief-section ul { margin:0; color:#2d4258; line-height:1.55; font-size:.88rem; }
+    .steal { background:#fff8ef; border-color:#f0dcc0; }
+    .avoid { background:#fff4f4; border-color:#efd1d1; }
+    .recipe { background:#f3f8ff; border-color:#d8e5f8; }
+    .test { background:#f2fbf7; border-color:#d0e7da; }
+    .keyframe-strip { margin-top:10px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .keyframe-strip img { display:block; width:min(100%, 420px); min-width:0; height:auto; margin:0 auto; }
+    .transcript-full {
+      margin:0; white-space:pre-wrap; word-break:break-word; font:.84rem/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+      background:#f8fbff; border:1px solid var(--line); border-radius:12px; padding:12px;
+    }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; }
+    th, td { text-align:left; vertical-align:top; padding:8px 7px; border-top:1px solid #dde6f1; }
+    th { color:#50657e; font-size:.73rem; text-transform:uppercase; letter-spacing:.04em; }
+    @media (max-width: 1180px) {
+      .app-grid { grid-template-columns:1fr; }
+      .sidebar, .detail-workspace { position:static; }
+    }
+    @media (max-width: 860px) {
+      .hero-grid, .metric-grid, .workspace-grid, .detail-grid, .action-grid { grid-template-columns:1fr; }
+      .video-card { grid-template-columns:1fr; }
+      video { aspect-ratio:16/9; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">HIZERO Creative Teardown</span>
+      <h1>HIZERO 技术原理解释型 Meta 灵感素材拉片</h1>
+      <p class="sub">围绕“无吸力仿生滚刷 + 清污分离 + 固液分离”：先让用户看到旧拖把为什么不卫生，再用滚刷、水箱、白袜证明 HIZERO。</p>
+      <div class="hero-grid">
+        <section class="panel">
+          <div class="hero-summary">
+            <div>
+              <h2>核心结论</h2>
+              <p class="sub" style="margin-top:0;">这份页面遵循“先总览、再筛选、后深拆”的数据报告阅读路径，先明确样本口径，再进入单条素材拆解。</p>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><strong>10</strong><span>精选样本</span></div>
+              <div class="metric"><strong>15+</strong><span>最低存活天数</span></div>
+              <div class="metric"><strong>5</strong><span>品牌 / 店铺侧</span></div>
+              <div class="metric"><strong>5</strong><span>竞品 / 相邻灵感</span></div>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="report-meta">
+            <h2>样本口径</h2>
+            <ul class="meta-list">
+              <li><strong>分析时间</strong>2026-07-03</li>
+              <li><strong>筛选规则</strong>仅保留 active 视频素材，并优先选择与 HIZERO 技术原理、湿干混合清洁、清污/固液分离相关且存活超过 14 天的广告。</li>
+              <li><strong>样本结构</strong>同时覆盖 HIZERO 直接经销商素材与竞品/相邻清洁工具灵感，避免只看单一品牌素材导致表达方向偏窄。</li>
+              <li><strong>阅读方式</strong>左侧先按优先级筛样本，右侧依次看“为什么能打 / 怎么拍 / 怎么复刻”。</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div class="app-grid">
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>跨视频共性</h2>
+          <ul><li>HIZERO 不应先卷吸力、蒸汽或参数；最该先讲“旧拖把/抹布会把脏东西抹回地面”。</li><li>技术原理要拆成四个可拍动作：清水上滚刷、滚刷带走污渍、刮污结构把脏东西刮下、污水/固体分开收集。</li><li>白袜、白纸巾、污水杯和固体垃圾仓是最适合证明 HIZERO 的四类视觉证据。</li><li>“每一擦都是干净水”比“清污分离”更像用户语言，可作为主字幕反复测试。</li><li>竞品成熟素材的强项是问题定义和异议处理；HIZERO 需要把这些表达改写到 no-suction bionic roller 的独特机制上。</li></ul>
+        </section>
+        <section class="panel" style="margin-top:18px;">
+          <h2>样片列表</h2>
+          <p class="sub" style="margin-top:6px;">先在这里选“值得研究的样本”，再到右侧看为什么能打、怎么拍、怎么复刻。</p>
+          <div class="filters">
+            <button class="filter-chip is-active" type="button" data-filter="all">全部</button>
+            <button class="filter-chip" type="button" data-filter="高优先级">高优先级</button>
+            <button class="filter-chip" type="button" data-filter="适合冷启动拉停滑">冷启动</button>
+            <button class="filter-chip" type="button" data-filter="适合 warm traffic 降疑虑">降疑虑</button>
+          </div>
+          <div class="video-list">
+            
+            <button class="video-card is-active" type="button"
+              data-target="sample-35324744357173940"
+              data-priority="高优先级"
+              data-hook="旧抹布反感 + No Suction 机制"
+              data-fit="适合冷启动拉停滑">
+              <div class="video-thumb" style="background-image:url('by_ad/35324744357173940/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">01</span>
+                  <div>
+                    <strong>Autobot / HIZERO H100R</strong>
+                    <small>旧抹布反感 + No Suction 机制</small>
+                  </div>
+                </div>
+                <p class="video-summary">最适合直接借来解释 HIZERO 的“不是靠吸力，而是靠滚刷带走污渍并分离”的差异化。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合冷启动拉停滑</span>
+                  <span>62.44s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-4399806120296623"
+              data-priority="高优先级"
+              data-hook="每一擦都是清水"
+              data-fit="适合 warm traffic 降疑虑">
+              <div class="video-thumb" style="background-image:url('by_ad/4399806120296623/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">02</span>
+                  <div>
+                    <strong>Autobot / HIZERO H100R</strong>
+                    <small>每一擦都是清水</small>
+                  </div>
+                </div>
+                <p class="video-summary">这条把 HIZERO 原理讲成“食品区/桌面也能用的卫生升级”：不扬尘、不返味、清水污水分离。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合 warm traffic 降疑虑</span>
+                  <span>51.43s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-1506411080493383"
+              data-priority="中优先级"
+              data-hook="不是吸尘器也不是拖把"
+              data-fit="适合 warm traffic 降疑虑">
+              <div class="video-thumb" style="background-image:url('by_ad/1506411080493383/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">03</span>
+                  <div>
+                    <strong>Quality Direct / HIZERO F600</strong>
+                    <small>不是吸尘器也不是拖把</small>
+                  </div>
+                </div>
+                <p class="video-summary">这条适合学习“定义新品类”的讲法：HIZERO 不是吸尘器、不是拖把，而是一套受专利保护的清洁系统。</p>
+                <div class="video-meta">
+                  <span>中优先级</span>
+                  <span>适合 warm traffic 降疑虑</span>
+                  <span>117.44s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-874626745668289"
+              data-priority="高优先级"
+              data-hook="看似干净其实有脏 + 白袜测试"
+              data-fit="适合冷启动拉停滑">
+              <div class="video-thumb" style="background-image:url('by_ad/874626745668289/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">04</span>
+                  <div>
+                    <strong>Quality Direct / HIZERO F600</strong>
+                    <small>看似干净其实有脏 + 白袜测试</small>
+                  </div>
+                </div>
+                <p class="video-summary">这是 HIZERO 最容易复用的记忆符号：看起来干净不够，白袜不脏才算真的干净。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合冷启动拉停滑</span>
+                  <span>27.75s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-1013067774435264"
+              data-priority="中优先级"
+              data-hook="厨师厨房混合污渍"
+              data-fit="适合 warm traffic 降疑虑">
+              <div class="video-thumb" style="background-image:url('by_ad/1013067774435264/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">05</span>
+                  <div>
+                    <strong>Quality Direct / HIZERO F600</strong>
+                    <small>厨师厨房混合污渍</small>
+                  </div>
+                </div>
+                <p class="video-summary">厨房场景比纯参数更适合讲 HIZERO：碎屑、番茄酱、烹饪痕迹天然就是湿干混合污渍。</p>
+                <div class="video-meta">
+                  <span>中优先级</span>
+                  <span>适合 warm traffic 降疑虑</span>
+                  <span>124.11s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-1350994710331028"
+              data-priority="高优先级"
+              data-hook="脏拖把不再回到清水里"
+              data-fit="适合冷启动拉停滑">
+              <div class="video-thumb" style="background-image:url('by_ad/1350994710331028/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">06</span>
+                  <div>
+                    <strong>Jill Koch / O-Cedar H2prO</strong>
+                    <small>脏拖把不再回到清水里</small>
+                  </div>
+                </div>
+                <p class="video-summary">虽然是拖把广告，但它把“清水和脏水分开”讲得极其简单，HIZERO 可以直接借这套语言。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合冷启动拉停滑</span>
+                  <span>36.37s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-1611180637252481"
+              data-priority="高优先级"
+              data-hook="普通拖把处理不了湿干混合"
+              data-fit="适合冷启动拉停滑">
+              <div class="video-thumb" style="background-image:url('by_ad/1611180637252481/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">07</span>
+                  <div>
+                    <strong>Zapata&#x27;s Cleaning Services / Dreame</strong>
+                    <small>普通拖把处理不了湿干混合</small>
+                  </div>
+                </div>
+                <p class="video-summary">这条的冷启动钩子很适合 HIZERO：咖啡、碎屑、毛发同时出现，普通拖把天然失败。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合冷启动拉停滑</span>
+                  <span>53.96s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-2415772828936876"
+              data-priority="高优先级"
+              data-hook="黏污被带走，不是抹开"
+              data-fit="适合冷启动拉停滑">
+              <div class="video-thumb" style="background-image:url('by_ad/2415772828936876/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">08</span>
+                  <div>
+                    <strong>Zapata&#x27;s Cleaning Services / Tineco</strong>
+                    <small>黏污被带走，不是抹开</small>
+                  </div>
+                </div>
+                <p class="video-summary">它把“不是用湿布抹地，而是把黏污真正带走”讲得很清楚，HIZERO 应借这个表达框架。</p>
+                <div class="video-meta">
+                  <span>高优先级</span>
+                  <span>适合冷启动拉停滑</span>
+                  <span>60.35s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-1300178195436358"
+              data-priority="中优先级"
+              data-hook="机器会不会臭的异议处理"
+              data-fit="适合 warm traffic 降疑虑">
+              <div class="video-thumb" style="background-image:url('by_ad/1300178195436358/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">09</span>
+                  <div>
+                    <strong>Styled mi casa / Dreame</strong>
+                    <small>机器会不会臭的异议处理</small>
+                  </div>
+                </div>
+                <p class="video-summary">这条不一定最拉停滑，但非常适合 HIZERO 再营销：回答用户担心的异味、脏手、滚刷维护问题。</p>
+                <div class="video-meta">
+                  <span>中优先级</span>
+                  <span>适合 warm traffic 降疑虑</span>
+                  <span>37.33s</span>
+                </div>
+              </div>
+            </button>
+            
+            <button class="video-card" type="button"
+              data-target="sample-24782434074768751"
+              data-priority="中优先级"
+              data-hook="妈妈视角功能栈"
+              data-fit="适合 warm traffic 降疑虑">
+              <div class="video-thumb" style="background-image:url('by_ad/24782434074768751/poster.jpg')"></div>
+              <div class="video-info">
+                <div class="video-top">
+                  <span class="video-index">10</span>
+                  <div>
+                    <strong>That Minimalist Mom / Tineco</strong>
+                    <small>妈妈视角功能栈</small>
+                  </div>
+                </div>
+                <p class="video-summary">这条适合学习如何把复杂功能压成屏幕字：vacuum+mop、zero tangle、smart separation、no ick factor。</p>
+                <div class="video-meta">
+                  <span>中优先级</span>
+                  <span>适合 warm traffic 降疑虑</span>
+                  <span>43.93s</span>
+                </div>
+              </div>
+            </button>
+            
+          </div>
+        </section>
+      </aside>
+
+      <section class="main">
+        
+            <section class="detail-workspace is-active" id="sample-35324744357173940">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Autobot / HIZERO H100R</h3>
+                  <p>最适合直接借来解释 HIZERO 的“不是靠吸力，而是靠滚刷带走污渍并分离”的差异化。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合冷启动拉停滑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/35324744357173940/poster.jpg" src="by_ad/35324744357173940/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 62.44s</span>
+                    <span>存活 57 天</span>
+                    <span>Hook 旧抹布反感 + No Suction 机制</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=35324744357173940" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/35324744357173940/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://fb.com/canvas_doc/1000238239034561" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>最适合直接借来解释 HIZERO 的“不是靠吸力，而是靠滚刷带走污渍并分离”的差异化。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>泰语 Whisper 输出不稳定；本条以关键帧、屏幕字和广告正文为主，不把机器转写当口播证据。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>visual-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它没有把 no suction 当参数，而是把它翻译成“更卫生的清洁方式”：滚刷接触地面带走脏污，再把污水和固体分离。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头先攻击脏抹布和传统擦拭方式，随后把 H100R 定义成 no-suction 清洁工具。这个顺序比直接展示机器更容易让用户理解为什么需要新原理。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>脏抹布痛点 -&gt; H100R 出场 -&gt; 滚刷/水箱近景 -&gt; 湿干污渍被带走 -&gt; 清水污水分离 -&gt; 低噪音/不扬尘收口。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>先否定旧工具：用户不是缺一台机器，而是正在用会回抹、要反复洗的脏工具。</li><li>把 no suction 讲成卫生利益：没有吸力不是弱点，而是不扬尘、不返味、不卷起脏空气。</li><li>用拆机近景降低怀疑：污水杯和垃圾分离画面，比抽象参数更能证明技术原理。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>卖技术差异而不是卖折扣，适合 HIZERO 主站冷启动或经销商 lead gen。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧能看到玻璃/台面/硬地清洁、滚刷、污水杯、垃圾分离和产品手持操作。</p><div class="keyframe-strip"><img src="by_ad/35324744357173940/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>机制证据完整</li><li>污渍强度偏轻</li><li>适合改造成地面款机制教育</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <p>口播转写不可靠；按 visual-primary 处理。</p>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-7s</td><td>hook/problem</td><td>展示旧抹布/传统擦拭方式，强调脏和麻烦。</td><td></td><td>先制造“原来我现在的方法有问题”的认知缺口。</td></tr><tr><td>7-18s</td><td>mechanism</td><td>H100R 出现，屏幕字强调 no suction/bionic roller。</td><td></td><td>把产品与吸尘式洗地机区隔开。</td></tr><tr><td>18-36s</td><td>proof</td><td>滚刷带走液体和碎屑，出现污水/垃圾分离画面。</td><td></td><td>让用户看见技术链路，而不是只听功能名。</td></tr><tr><td>36-62s</td><td>trust/cta</td><td>轻量、耐用、低噪音等补充信息。</td><td></td><td>补足购买信心，但正式短视频可压缩。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>竖屏手持清洁演示，画面多次给到滚刷、水箱、污水和固体垃圾。字幕密集，适合作为技术教育样片，但正式投放应加入更重的厨房硬地污渍。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>旧抹布反感能抓住洁癖人群；中段结构特写能留住认真比较产品的用户；若污渍不够重，泛人群停留会偏弱。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“旧工具很脏”开场，再拍清楚滚刷带走污渍、水箱变脏、固体垃圾留下来的链路。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要只拍轻污桌面；HIZERO 地面款需要咖啡、酱汁、米粒、毛发等混合 mess 作为证据。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把 HIZERO 的无吸力仿生滚刷讲成“更卫生，不回抹”的硬地清洁方式。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>前 2 秒出现一句反常识钩子：你可能一直在用脏拖把擦地。</li><li>第 3-8 秒拍普通拖把把咖啡和碎屑抹开。</li><li>第 8-22 秒拍 HIZERO 前推一遍带走液体、碎屑和毛发。</li><li>第 22-35 秒拆开污水杯和固体垃圾盒，讲清清污/固液分离。</li><li>结尾用低噪音、不扬尘、白袜验证三选一收口。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>脏拖把桶水变浑浊。</li><li>地面混合污渍 close-up。</li><li>HIZERO 滚刷压过污渍。</li><li>干净地面反光或纸巾擦地。</li><li>污水杯和固体垃圾仓近景。</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>HIZERO 机器</li><li>厨房硬地</li><li>咖啡/酱汁/米粒/宠物毛</li><li>传统拖把</li><li>透明污水杯近景</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>9:16</li><li>35-45 秒</li><li>每 3-5 秒换证据点</li><li>字幕短句</li><li>拆机画面至少 4 秒</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试“脏拖把反感钩子”对比“混合污渍一遍过钩子”。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-4399806120296623">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Autobot / HIZERO H100R</h3>
+                  <p>这条把 HIZERO 原理讲成“食品区/桌面也能用的卫生升级”：不扬尘、不返味、清水污水分离。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合 warm traffic 降疑虑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/4399806120296623/poster.jpg" src="by_ad/4399806120296623/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 51.43s</span>
+                    <span>存活 29 天</span>
+                    <span>Hook 每一擦都是清水</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=4399806120296623" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/4399806120296623/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://fb.com/canvas_doc/803485992701694" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这条把 HIZERO 原理讲成“食品区/桌面也能用的卫生升级”：不扬尘、不返味、清水污水分离。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>泰语转写只作参考；分析以屏幕字、广告正文和关键帧为主。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>visual-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把 HIZERO 的清污分离翻译成用户能懂的一句话：每一次擦拭都不是把脏水重新带回表面。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头用脏抹布和水盆建立反感，随后展示 H100R 包装和 2-in-1 清洁。它不靠强污渍冲击，而是靠“擦桌也要卫生”切入。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>脏抹布/水盆 -&gt; H100R 包装信任 -&gt; 桌面一擦即净 -&gt; 水箱/机身展示 -&gt; 清水污水分离 -&gt; 轻量收纳。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>把技术落到食品区卫生：餐桌、咖啡店、厨房台面比地面更容易理解“不返味不扬尘”。</li><li>每次清水擦拭：清水/污水分离被翻译成每一擦都干净。</li><li>弱化吸力竞赛：它卖的是擦洗与分离，不是 Pa 值。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>偏经销商/instant experience 入口，适合把受众从视频引导到教育型落地页。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧有脏抹布水盆、H100R 包装、2-in-1 屏幕字、桌面擦拭、水箱和品牌收口。</p><div class="keyframe-strip"><img src="by_ad/4399806120296623/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>适合解释清污分离</li><li>缺少重污地面</li><li>食品区卫生角度可借</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <p>口播非英文且转写不稳定，按 visual-primary 处理。</p>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-6s</td><td>problem</td><td>脏抹布和清洁水盆开场。</td><td></td><td>让用户意识到传统擦拭会把脏东西带回表面。</td></tr><tr><td>6-14s</td><td>solution</td><td>creator 展示 H100R 包装和机身。</td><td></td><td>建立产品身份和真实感。</td></tr><tr><td>14-30s</td><td>demo</td><td>桌面/地面一擦处理污渍。</td><td></td><td>证明它能处理湿干表面污渍。</td></tr><tr><td>30-51s</td><td>mechanism/trust</td><td>水箱、机身、收纳和品牌收口。</td><td></td><td>把功能收束到卫生和便利。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>creator 正面介绍 + 产品包装 + 台面擦拭 + 水箱近景。画面干净，但需要更多 before/after 和污水杯 close-up 来支撑冷启动。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>对有餐桌、宠物、儿童、厨房洁癖需求的人有效；冷流量需要更强开头，比如先把脏抹布水倒出来。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“每一擦都是清水”这句利益表达，用它解释清水箱/污水箱分离。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要只让 creator 举盒子讲；要把脏水、白纸巾、白袜或食品区台面验证加进去。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把清污分离讲成“不会用上一遍的脏水继续擦”。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：你真的知道抹布擦完以后水有多脏吗？</li><li>展示脏抹布水盆，再切 HIZERO 清水箱。</li><li>拍一遍清理牛奶/咖啡/碎屑。</li><li>拆开污水箱证明脏东西被带走。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>脏抹布水盆</li><li>HIZERO 清水箱注水</li><li>台面/地面污渍</li><li>一擦即净</li><li>污水箱 close-up</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>H100R 或 F600</li><li>餐桌/厨房台面</li><li>透明杯污水</li><li>白纸巾</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>30 秒内</li><li>开头 1 秒必须出现脏水</li><li>水箱特写加放大裁切</li><li>字幕使用清水/污水对照</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试“每一擦都是清水”对比“No Suction 不扬尘”的利益点。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-1506411080493383">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Quality Direct / HIZERO F600</h3>
+                  <p>这条适合学习“定义新品类”的讲法：HIZERO 不是吸尘器、不是拖把，而是一套受专利保护的清洁系统。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">中优先级</span>
+                  <span class="badge alt">适合 warm traffic 降疑虑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/1506411080493383/poster.jpg" src="by_ad/1506411080493383/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 117.44s</span>
+                    <span>存活 36 天</span>
+                    <span>Hook 不是吸尘器也不是拖把</span>
+                    <span>CTA Learn more</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=1506411080493383" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/1506411080493383/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://www.hizero.hu/" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这条适合学习“定义新品类”的讲法：HIZERO 不是吸尘器、不是拖把，而是一套受专利保护的清洁系统。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>匈牙利语转写基本不可用；按广告正文、屏幕画面和关键帧拆解。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>visual-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它解决的是“用户听不懂 HIZERO 是什么”的问题：先把旧类别排除，再让结构画面承担解释。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头是开箱和结构展示，停滑不如强污渍，但对已经有兴趣的人能解释 HIZERO 到底是什么。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>开箱 -&gt; 配件/结构展示 -&gt; 地面湿干清洁 -&gt; 拆看滚刷/底部 -&gt; 品牌与专利感收口。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>重新定义品类：避免用户用吸尘器或拖把的标准误解 HIZERO。</li><li>技术合法性：专利/新技术表达提升高客单价信任。</li><li>结构透明：把机器打开给用户看，降低“是不是智商税”的疑虑。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Learn more 型教育 CTA，不强调价格，适合把用户导向产品原理页。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示开箱、配件、地面清洁、底部滚刷、拆看机身和品牌页。</p><div class="keyframe-strip"><img src="by_ad/1506411080493383/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>定义新品类有价值</li><li>冷启动弱</li><li>可用于原理页视频</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <p>口播转写不可用；按 visual-primary 处理。</p>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-18s</td><td>trust</td><td>开箱、配件、包装展示。</td><td></td><td>建立真实产品感，但冷启动偏慢。</td></tr><tr><td>18-45s</td><td>mechanism</td><td>展示地面清洁、滚刷底部和机器结构。</td><td></td><td>帮助用户理解不是普通拖把。</td></tr><tr><td>45-90s</td><td>proof</td><td>反复出现机器推行、污渍处理和结构 close-up。</td><td></td><td>强化技术系统感。</td></tr><tr><td>90-117s</td><td>cta</td><td>品牌与咨询收口。</td><td></td><td>适合教育型落地。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>以开箱和结构近景为主，清洁镜头偏少。适合作为落地页视频或再营销，不建议直接作为冷启动主素材。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>对已看过 HIZERO 的用户有效；对冷用户可能因开箱节奏慢而流失。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“不是吸尘器，不是拖把”的开场定义，但前 3 秒必须加一个更强痛点画面。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要把开箱放在冷启动开头；开箱只适合中后段或再营销。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把新品类定义讲清楚，减少用户用吸尘器逻辑误判 HIZERO。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头先问：为什么它不是普通洗地机？</li><li>一句定义：无吸力仿生滚刷，把脏污带走并分离。</li><li>用三个镜头解释滚刷、刮污、分离。</li><li>最后再补专利/品牌信任。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>旧拖把失败</li><li>HIZERO 底部滚刷</li><li>刮污结构</li><li>污水箱</li><li>固体垃圾盒</li><li>品牌收口</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>机器拆解近景</li><li>白色桌面或地面</li><li>清污分离示意小道具</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>40 秒内</li><li>别从开箱开始</li><li>结构镜头配箭头/圈注</li><li>字幕不要写长段技术词</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>用于看过 25% 视频的人群再营销，测试是否提升落地页停留和加购。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-874626745668289">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Quality Direct / HIZERO F600</h3>
+                  <p>这是 HIZERO 最容易复用的记忆符号：看起来干净不够，白袜不脏才算真的干净。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合冷启动拉停滑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/874626745668289/poster.jpg" src="by_ad/874626745668289/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 27.75s</span>
+                    <span>存活 31 天</span>
+                    <span>Hook 看似干净其实有脏 + 白袜测试</span>
+                    <span>CTA Learn more</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=874626745668289" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/874626745668289/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://www.qualitydirectwebshop.hu/Hizero" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这是 HIZERO 最容易复用的记忆符号：看起来干净不够，白袜不脏才算真的干净。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>匈牙利语 Whisper 可捕捉核心意思但有错字；结合广告正文和关键帧判断。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>spoken-audio-partial</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把“清污分离、不回抹”翻译成一个用户能马上理解的测试：白袜不会说谎。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>0-3 秒用白袜和地面近景做反转：肉眼看干净不代表卫生。它把 HIZERO 从“清洁力”转成“卫生标准”。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>白袜/隐藏脏污 -&gt; 传统拖地回抹 -&gt; HIZERO F600 出场 -&gt; 固体液体一起处理 -&gt; 白袜不会说谎。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>重新定义结果：干净不是看起来没脏，而是白袜/纸巾可以验证。</li><li>把传统拖地扣上回抹标签，给新品类让位。</li><li>用白袜做可复制符号，降低用户理解成本。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Learn more 导向教育页，没有价格压力，适合高客单产品。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示白袜、隐藏脏污字幕、F600 推行、地面灯条和白袜品牌收口。</p><div class="keyframe-strip"><img src="by_ad/874626745668289/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>白袜记忆点强</li><li>适合冷启动</li><li>需补强污水杯证据</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>0-6s</td><td>partial</td><td></td><td>看似干净的地面可能有看不见的脏污。</td><td>转写有错字，但与广告正文一致。</td></tr><tr><td>6-16s</td><td>partial</td><td></td><td>传统拖地会把污渍抹开，HIZERO 是专业解法。</td><td>以广告正文和画面辅助确认。</td></tr><tr><td>16-28s</td><td>partial</td><td></td><td>HIZERO 处理固体和液体，白袜作为结果证明。</td><td>白袜画面与正文一致。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-5s</td><td>hook</td><td>白袜和地面 close-up，提出看不见的脏。</td><td></td><td>把用户从视觉干净带到卫生焦虑。</td></tr><tr><td>5-12s</td><td>problem</td><td>传统拖地被定义成回抹脏污。</td><td></td><td>为 HIZERO 的不回抹卖点铺垫。</td></tr><tr><td>12-22s</td><td>solution</td><td>F600 清洁地面，展示灯条和操作。</td><td></td><td>把解决方案和产品绑定。</td></tr><tr><td>22-28s</td><td>memory</td><td>白袜和品牌收口。</td><td></td><td>留下能被复述的记忆点。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>暗色空间 + 白袜强对比，机身灯条和地面 close-up 有科技感。证据镜头较少，复刻时要补污水杯和固体仓。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>白袜符号易停滑，尤其抓洁癖、孩子/宠物家庭；中段若没有明显污渍对比，转化说服可能不足。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>把白袜测试升级成 HIZERO 的主视觉符号：传统拖把拖完袜底灰，HIZERO 拖完袜底白。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要只拍漂亮地面；必须让用户看到传统拖把和 HIZERO 结果差异。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把 HIZERO 的卫生优势做成一个可记忆测试。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：看起来干净，不代表真的干净。</li><li>普通拖把拖完，白袜走过变灰。</li><li>HIZERO 用清水滚刷一遍处理混合污渍。</li><li>拆开污水杯和固体仓。</li><li>白袜再次走过，停在袜底 close-up。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>白袜近景</li><li>传统拖把回抹</li><li>HIZERO 一遍过</li><li>污水杯</li><li>白袜二次验证</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>白袜</li><li>传统拖把</li><li>HIZERO</li><li>深浅地板</li><li>纸巾/湿巾</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>25-30 秒</li><li>首尾白袜呼应</li><li>before/after 分屏</li><li>袜底停留 1.5 秒以上</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>白袜测试 vs 白纸巾擦地测试，比较 CTR 和评论里“真的有这么干净吗”的比例。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-1013067774435264">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Quality Direct / HIZERO F600</h3>
+                  <p>厨房场景比纯参数更适合讲 HIZERO：碎屑、番茄酱、烹饪痕迹天然就是湿干混合污渍。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">中优先级</span>
+                  <span class="badge alt">适合 warm traffic 降疑虑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/1013067774435264/poster.jpg" src="by_ad/1013067774435264/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 124.11s</span>
+                    <span>存活 37 天</span>
+                    <span>Hook 厨师厨房混合污渍</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=1013067774435264" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/1013067774435264/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://www.qualitydirectwebshop.hu/HIZERO-F600-kemenypadlo-tisztito" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>厨房场景比纯参数更适合讲 HIZERO：碎屑、番茄酱、烹饪痕迹天然就是湿干混合污渍。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>匈牙利语转写可作为弱参考；以广告正文、关键帧和画面动作拆解。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>visual-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把技术原理放进真实厨房，而不是实验室：HIZERO 不是清理一滴水，而是处理烹饪后的复杂脏污。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>它用厨师和厨房 mess 建立可信场景，但视频较长。正式投放应把前 15 秒剪成“厨房灾难 -&gt; 30 秒恢复”的短版。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>厨师/厨房场景 -&gt; HIZERO 介绍 -&gt; 碎屑/酱汁等混合污渍 -&gt; 滚刷清洁 -&gt; 污水杯/无异味 -&gt; 快乐收口。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>场景可信：厨房是最能承接液体、油污、碎屑混合的高频空间。</li><li>专业背书：厨师比普通家庭角色更能证明“厨房地面需要更干净”。</li><li>维护证据：污水杯和分离画面处理高价机器的卫生疑虑。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Shop now 直接电商转化，但上层是教育型长视频。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示厨房/厨师场景、HIZERO 推行、底部滚刷、水箱污水和人物反应。</p><div class="keyframe-strip"><img src="by_ad/1013067774435264/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>场景真实</li><li>视频过长</li><li>可剪多个短素材</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <p>非英文转写弱，只摘要可确认的产品事实。</p><div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>20-45s</td><td>weak</td><td></td><td>画面/口播围绕 bionic roller 和机器结构介绍。</td><td>以关键帧确认。</td></tr><tr><td>70-105s</td><td>weak</td><td></td><td>展示清洁后污水/污渍被收集。</td><td>关键帧可见污水杯。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-20s</td><td>setup</td><td>厨师/工作人员引入产品。</td><td></td><td>建立真实厨房和体验者身份。</td></tr><tr><td>20-55s</td><td>mechanism</td><td>展示机器、滚刷和操作方式。</td><td></td><td>解释它不是普通拖把。</td></tr><tr><td>55-95s</td><td>demo/proof</td><td>地面清洁和污水杯出现。</td><td></td><td>证明混合污渍被带走。</td></tr><tr><td>95-124s</td><td>reaction/cta</td><td>厨师继续清洁，品牌导购收口。</td><td></td><td>强化好用和愿意继续用。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>长剧情 + 现场体验，包含机器推行、滚刷底部和污水杯画面。节奏偏慢，但素材资产丰富，适合剪多个短版。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>人物互动能撑长视频；短视频投放应删除寒暄，把厨房脏污和结果提前。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借厨房混合污渍和污水杯展示，拍成“做完一顿饭，30 秒复原厨房地面”。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要保留过多开场对话；Meta 冷启动要尽早出现地面污渍和机器清洁。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>用厨房高频混合污渍证明 HIZERO 的滚刷与分离链路。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：做完饭最烦的不是洗碗，是地上一团混合 mess。</li><li>3 秒内出现番茄酱、米粒、面粉和水。</li><li>HIZERO 一遍过，强调不是来回抹。</li><li>拆水箱/垃圾仓证明脏东西去了哪里。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>做饭后厨房</li><li>地面混合污渍</li><li>HIZERO 一遍过</li><li>污水杯</li><li>厨师白鞋/白袜验证</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>厨房</li><li>番茄酱/面粉/米粒/水</li><li>HIZERO</li><li>透明污水杯</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>30 秒短版</li><li>前 3 秒给脏污</li><li>中段加滚刷特写</li><li>结尾给水箱</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试“饭后厨房复原”对比“孩子打翻早餐”的场景钩子。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-1350994710331028">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Jill Koch / O-Cedar H2prO</h3>
+                  <p>虽然是拖把广告，但它把“清水和脏水分开”讲得极其简单，HIZERO 可以直接借这套语言。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合冷启动拉停滑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/1350994710331028/poster.jpg" src="by_ad/1350994710331028/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 36.37s</span>
+                    <span>存活 20 天</span>
+                    <span>Hook 脏拖把不再回到清水里</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=1350994710331028" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/1350994710331028/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://socialiqdealsnow.com/?url=https://goto.walmart.com/c/1398677/1398372/16662?subId3=ce62a026-1256-452a-a67f-cf7ac07a20e5&amp;sourceid=imp_000011112222333344&amp;veh=aff&amp;u=https%3A%2F%2Fwww.walmart.com%2Fip%2FO-Cedar-H2prO-Flat-Mop-System%2F11468515821&amp;tracking_id=ce62a026-1256-452a-a67f-cf7ac07a20e5&amp;social=true&amp;network=impact&amp;ad_id={{ad.id}}&amp;placement={{placement}}" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>虽然是拖把广告，但它把“清水和脏水分开”讲得极其简单，HIZERO 可以直接借这套语言。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>英文 Whisper 可用；结合关键帧和广告正文拆解。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>spoken-audio-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它没有说复杂结构，只说一个用户讨厌的瞬间：拖布脏了还要放回清水里。HIZERO 的清污分离也应该这样讲。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>0-3 秒一句“终于找到不会把脏拖把放回清水里的拖把”，几乎就是 HIZERO 清污分离的用户语言版本。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>完美拖把搜索结束 -&gt; 清水仓/脏水仓分开 -&gt; 墙面/地面轻量演示 -&gt; 拖布 before/after -&gt; 脏水倒出/易收纳。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>把结构差异翻译成一个生活动作：脏拖把不再回到清水里。</li><li>用 before/after 拖布和脏水桶证明不是概念。</li><li>价位低的相邻品类也能教育用户，说明这个痛点很普遍。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Walmart creator affiliate，Shop now，低门槛转化。HIZERO 可借结构表达，不宜照搬低价促销语气。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示清水仓、脏水区域、拖布 before/after、墙面/地面清洁和脏水倒出。</p><div class="keyframe-strip"><img src="by_ad/1350994710331028/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>语言非常适合借鉴</li><li>不是直接竞品</li><li>需要加 HIZERO 固液分离优势</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>0-6s</td><td>clear</td><td>dirty mop never goes back into the clean water</td><td>终于找到脏拖布不会回到清水里的拖把。</td><td></td></tr><tr><td>6-16s</td><td>clear</td><td></td><td>清水仓喷水，脏水进入底部区域。</td><td>关键帧能看到结构演示。</td></tr><tr><td>16-30s</td><td>clear</td><td></td><td>可用于墙面/地面，拖布 before/after 展示清洁结果。</td><td>画面证据清楚。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-4s</td><td>hook</td><td>找到不会把脏拖布放回清水里的拖把。</td><td></td><td>一句话击中清污分离痛点。</td></tr><tr><td>4-12s</td><td>mechanism</td><td>展示清水仓、喷水和脏水流向。</td><td></td><td>结构动作一眼能懂。</td></tr><tr><td>12-24s</td><td>demo</td><td>墙面/地面清洁和拖布 before/after。</td><td></td><td>证明功能不是概念。</td></tr><tr><td>24-36s</td><td>proof/cta</td><td>倒出脏水、易收纳、Walmart CTA。</td><td></td><td>完成结果和购买动作。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>强 UGC，手部操作、水箱结构、拖布 before/after、脏水倒出都很清楚。字幕短，前 5 秒容易懂。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>清水/脏水分离的动作非常直观，用户容易看完；对 HIZERO 来说要补“同时处理固体和液体”的更高阶证据。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>直接借“脏的清洁头永远不回到干净水里”这类用户语言，改成 HIZERO 的滚刷自清洁链路。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要让 HIZERO 降级成普通拖把；借语言，不借低价/简易工具定位。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把清污分离讲到小白也能秒懂。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：脏拖把为什么还要回到干净水里？</li><li>普通拖把水桶变黑。</li><li>HIZERO 清水箱只出清水，污水进另一个箱。</li><li>滚刷把固体垃圾刮到垃圾仓。</li><li>一句收口：每一遍都不是用脏水擦。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>脏水桶</li><li>HIZERO 清水箱</li><li>HIZERO 污水箱</li><li>固体垃圾仓</li><li>纸巾/白袜验证</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>普通拖把桶</li><li>HIZERO</li><li>透明水杯</li><li>白纸巾</li><li>可见脏水</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>25-30 秒</li><li>动作解释优先</li><li>少用技术名词</li><li>水路画面可加箭头</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>把这条语言用于 HIZERO 冷启动脚本，测试评论里对清污分离的理解度。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-1611180637252481">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Zapata&#x27;s Cleaning Services / Dreame</h3>
+                  <p>这条的冷启动钩子很适合 HIZERO：咖啡、碎屑、毛发同时出现，普通拖把天然失败。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合冷启动拉停滑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/1611180637252481/poster.jpg" src="by_ad/1611180637252481/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 53.96s</span>
+                    <span>存活 29 天</span>
+                    <span>Hook 普通拖把处理不了湿干混合</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=1611180637252481" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/1611180637252481/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://www.amazon.com/dp/B0G4W2GMRS?maas=maas_adg_7E6E06A17443911D61975B82464DCDD1_afap_abs&amp;ref_=aa_maas&amp;tag=maas" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这条的冷启动钩子很适合 HIZERO：咖啡、碎屑、毛发同时出现，普通拖把天然失败。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>英文 Whisper 可用，广告正文和关键帧一致。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>spoken-audio-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把问题讲对了：用户不是只要拖地，而是要一次处理液体、碎屑和毛发。HIZERO 的固液分离正好能接这个问题。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头不是先说产品，而是说“有些 mess 根本不适合用拖把”。这是 HIZERO 最该抢的上游问题定义。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>拖把无解 -&gt; 咖啡/碎屑/毛发混合 -&gt; Dreame 一遍吸洗 -&gt; 低位清洁 -&gt; 自清洁/优惠。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>先定义旧方案失败，再让机器登场。</li><li>混合 mess 比单一污渍更有说服力，因为普通拖把和扫帚都尴尬。</li><li>低位、自清洁等异议在后半段补充，结构完整。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>品牌站限时优惠，Shop now。HIZERO 可借开场，不必借价格打法。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示咖啡/碎屑/毛发混合污渍、机器清理、低位清洁、污水倒出和优惠字幕。</p><div class="keyframe-strip"><img src="by_ad/1611180637252481/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>开场钩子可直接改写</li><li>竞品吸力表达需替换</li><li>污渍组合很强</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>0-8s</td><td>clear</td><td>Some messes are just not mop-friendly.</td><td>有些脏污不适合普通拖把，尤其是碎屑、毛发和液体混在一起。</td><td></td></tr><tr><td>8-20s</td><td>clear</td><td></td><td>机器一次完成吸洗，处理湿干混合。</td><td>竞品为吸尘式，HIZERO 复刻时改成滚刷带走。</td></tr><tr><td>20-45s</td><td>clear</td><td></td><td>低位清洁和自清洁作为后段异议处理。</td><td>可借结构，不必借参数。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-6s</td><td>hook</td><td>普通拖把处理不了碎屑、毛发和液体混合。</td><td></td><td>问题定义非常清楚。</td></tr><tr><td>6-22s</td><td>solution</td><td>机器一遍吸洗 wet/dry mess。</td><td></td><td>让机器成为自然解决方案。</td></tr><tr><td>22-38s</td><td>feature proof</td><td>低位、轻量、清洁过程展示。</td><td></td><td>补充日常使用场景。</td></tr><tr><td>38-54s</td><td>maintenance/offer</td><td>自清洁、倒污水、优惠收口。</td><td></td><td>处理使用后疑虑并引导购买。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>专业清洁员口吻，地面污渍、机器推行、低位角度和水箱倒污都有完整链路。字幕短，信息密度高。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>混合污渍能拉停滑；清洁员身份增加可信度；优惠信息在后段减少干扰。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“普通拖把不适合这种 mess”的开场，把 HIZERO 放到湿干混合解决方案里。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要跟 Dreame 拼吸力和低位参数；HIZERO 需要把优势转向不扬尘、不回抹、固液分离。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>用湿干混合污渍建立 HIZERO 的刚需。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：有些 mess 真的不适合拖把。</li><li>同时放液体、碎屑、毛发。</li><li>普通拖把抹开 1 秒就够，不要太恶心。</li><li>HIZERO 一遍过后拆固体仓和污水箱。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>咖啡泼洒</li><li>米粒/饼干碎</li><li>头发/宠物毛</li><li>拖把失败</li><li>HIZERO 一遍清</li><li>分离证据</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>硬木/瓷砖地</li><li>咖啡</li><li>碎屑</li><li>毛发</li><li>HIZERO</li><li>传统拖把</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>30 秒</li><li>前 3 秒给 mixed mess</li><li>普通拖把失败画面不要超过 2 秒</li><li>结尾必须给垃圾去了哪里</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试混合 mess 类型：咖啡+米粒+毛发 vs 牛奶+麦片+宠物毛。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-2415772828936876">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Zapata&#x27;s Cleaning Services / Tineco</h3>
+                  <p>它把“不是用湿布抹地，而是把黏污真正带走”讲得很清楚，HIZERO 应借这个表达框架。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">高优先级</span>
+                  <span class="badge alt">适合冷启动拉停滑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/2415772828936876/poster.jpg" src="by_ad/2415772828936876/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 60.35s</span>
+                    <span>存活 106 天</span>
+                    <span>Hook 黏污被带走，不是抹开</span>
+                    <span>CTA Order now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=2415772828936876" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/2415772828936876/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://store.tineco.com/products/tineco-floor-one-s9-master-wet-dry-vacuum-cleaner" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>它把“不是用湿布抹地，而是把黏污真正带走”讲得很清楚，HIZERO 应借这个表达框架。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>英文 Whisper 可用，关键帧能验证 sticky mess、edge、self-clean 等内容。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>spoken-audio-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把“清洁力”具体化为两个动作：别把脏东西抹开，而是让它离开地面。HIZERO 的滚刷/刮污结构也应这么讲。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头“这种地面清洁机你不常见”之后马上叫用户靠近看，形成演示感。黏污 loosen/lift 的画面比抽象功能更抓人。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>少见工具钩子 -&gt; 黏污松动/带走 -&gt; 边角清洁 -&gt; 低位/参数 -&gt; 基站自清洁 -&gt; 维护收口。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>把清洁动作拆成看得见的因果：先松动，再带走。</li><li>直接对比 damp pad，把普通拖地定义为抹开。</li><li>后段展示自清洁，降低“清洁机器还要清洁”的顾虑。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Amazon/订单 CTA，偏直接转化；核心仍是功能演示。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示黏污清理、边角绿灯、低位测量、自清洁底座和污水箱。</p><div class="keyframe-strip"><img src="by_ad/2415772828936876/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>机制演示强</li><li>可借画面结构</li><li>参数需换成 HIZERO 自己的优势</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>0-8s</td><td>clear</td><td></td><td>这不是普通湿布擦地，热水帮助松动黏污。</td><td>复刻时把热水改为滚刷接触带走。</td></tr><tr><td>8-18s</td><td>clear</td><td>lift clean instead of getting smeared around</td><td>重点是不把脏东西抹开，而是把它带离地面。</td><td></td></tr><tr><td>32-55s</td><td>clear</td><td></td><td>边角、低位和自清洁作为后段证据。</td><td>结构完整。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-5s</td><td>hook</td><td>少见工具 + 靠近看。</td><td></td><td>邀请式开头增强演示感。</td></tr><tr><td>5-18s</td><td>mechanism proof</td><td>黏污被松动并带走，不是被抹开。</td><td></td><td>核心证据强。</td></tr><tr><td>18-38s</td><td>feature stack</td><td>边角、低位、灵活移动。</td><td></td><td>补充日常使用收益。</td></tr><tr><td>38-60s</td><td>maintenance</td><td>放回底座，自清洁和水箱处理。</td><td></td><td>解决使用后麻烦。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>清洁员近距离演示，地面黏污、边角绿灯、卷尺量高度、自清洁底座和水箱都有证据画面。节奏很适合 UGC demo。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>黏污 close-up 和绿灯边角能持续给新证据，用户不容易滑走。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“lift clean instead of smear around”的画面逻辑，拍 HIZERO 滚刷把酱汁和碎屑带走。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要照搬热水/吸力/基站话术；HIZERO 要换成仿生滚刷、无吸力、固液分离。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把 HIZERO 的滚刷接触清洁拍成“lift, not smear”。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：别再用湿拖把把黏污抹大。</li><li>拍酱汁/糖浆/咖啡混合碎屑。</li><li>普通拖把抹开对照。</li><li>HIZERO 滚刷一遍带走。</li><li>镜头跟进污渍进入污水箱和垃圾仓。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>黏污 close-up</li><li>湿拖把抹开</li><li>HIZERO 滚刷通过</li><li>地面干净</li><li>污水/固体分离</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>酱汁/糖浆</li><li>碎屑</li><li>传统拖把</li><li>HIZERO</li><li>微距镜头</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>35 秒内</li><li>微距污渍</li><li>滚刷慢动作 1 次</li><li>分离证据结尾</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试“sticky mess”对比“white sock”哪个更适合冷启动。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-1300178195436358">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>Styled mi casa / Dreame</h3>
+                  <p>这条不一定最拉停滑，但非常适合 HIZERO 再营销：回答用户担心的异味、脏手、滚刷维护问题。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">中优先级</span>
+                  <span class="badge alt">适合 warm traffic 降疑虑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/1300178195436358/poster.jpg" src="by_ad/1300178195436358/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 37.33s</span>
+                    <span>存活 15 天</span>
+                    <span>Hook 机器会不会臭的异议处理</span>
+                    <span>CTA Shop now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=1300178195436358" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/1300178195436358/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://vacuummop.dreametech.com/products/aero-pro-wet-dry-vacuum" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这条不一定最拉停滑，但非常适合 HIZERO 再营销：回答用户担心的异味、脏手、滚刷维护问题。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>英文 Whisper 可用；广告正文强调 mildew/odor，关键帧展示自清洁和清污分离。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>spoken-audio-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它抓住了洗地机用户的后置焦虑：机器本身会不会变脏发臭。HIZERO 的清污/固液分离也要承担这个回答。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>它从日常低位清洁切入，正文更强的是“机器有味道就是霉味”。HIZERO 可把这个异议前置到开头。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>家居场景 -&gt; 低位清洁 -&gt; wet/dry 一遍过 -&gt; 自清洁/烘干 -&gt; 清水污水分离 -&gt; 无异味收口。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>把维护恐惧讲出来：发臭、霉味、脏手是洗地机品类常见顾虑。</li><li>用自清洁/烘干/清污分离作为证据链。</li><li>让用户相信高频使用后不会变成新的麻烦。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>品牌站直购 + 折扣码，适合再营销阶段。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示低位清洁、自清洁按钮、水流、水箱/底座和家居场景。</p><div class="keyframe-strip"><img src="by_ad/1300178195436358/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>适合再营销</li><li>痛点应前置</li><li>可改为 HIZERO 固液分离维护片</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>转写可信度</th><th>原文</th><th>口播事实摘要</th><th>证据说明</th></tr></thead><tbody><tr><td>0-12s</td><td>clear</td><td></td><td>展示低位清洁和 wet/dry 一遍过。</td><td>视频口播与画面一致。</td></tr><tr><td>12-28s</td><td>clear</td><td></td><td>自清洁和快速干燥降低异味。</td><td>广告正文强调 odor/mildew。</td></tr><tr><td>28-37s</td><td>clear</td><td></td><td>清水/污水分离意味着每次用新鲜水拖。</td><td>可直接借给 HIZERO。</td></tr></tbody></table></div>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-10s</td><td>scenario</td><td>家居低位清洁，展示机器可达性。</td><td></td><td>先给日常使用画面。</td></tr><tr><td>10-22s</td><td>feature</td><td>wet/dry 一遍过、自清洁。</td><td></td><td>补充效率和维护。</td></tr><tr><td>22-37s</td><td>objection</td><td>清污分离、无异味、折扣收口。</td><td></td><td>降低购买阻力。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>家居 creator 风格，画面温和，展示低位、地面、水箱和底座。可作为 warm traffic 降疑虑模板。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>对已经考虑购买的人有用；冷流量需要更强痛点开场，比如直接闻到臭味/打开脏水箱。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借“清洁机器不应该自己发臭”的异议开场，展示 HIZERO 水箱和滚刷如何清理。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要过度讲低位/吸力；HIZERO 应更多拍拆洗便利和无异味逻辑。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>降低用户对滚刷、水箱、异味和维护的购买阻力。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头：洗地机最怕什么？不是洗不干净，是用久了发臭。</li><li>展示污水和固体分开，不让垃圾泡在一起。</li><li>展示滚刷/水箱清理动作。</li><li>结尾强调不脏手、少异味、日常好维护。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>脏拖把/脏水异味暗示</li><li>HIZERO 污水箱</li><li>固体垃圾仓</li><li>滚刷拆装</li><li>干净收纳</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>HIZERO</li><li>水槽</li><li>手套</li><li>脏水/固体垃圾</li><li>收纳位</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>30 秒</li><li>前 2 秒提出异味恐惧</li><li>拆装动作要连贯</li><li>不要拍太恶心</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>在看过产品页但未购买人群中测试“不会臭/好清理”再营销素材。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+            <section class="detail-workspace" id="sample-24782434074768751">
+              <div class="workspace-head">
+                <div>
+                  <div class="workspace-kicker">选中视频</div>
+                  <h3>That Minimalist Mom / Tineco</h3>
+                  <p>这条适合学习如何把复杂功能压成屏幕字：vacuum+mop、zero tangle、smart separation、no ick factor。</p>
+                </div>
+                <div class="workspace-badges">
+                  <span class="badge">中优先级</span>
+                  <span class="badge alt">适合 warm traffic 降疑虑</span>
+                </div>
+              </div>
+
+              <div class="workspace-grid">
+                <div class="media-panel">
+                  <div class="video-shell"><video controls preload="metadata" poster="by_ad/24782434074768751/poster.jpg" src="by_ad/24782434074768751/video.mp4"></video></div>
+                  <div class="media-meta">
+                    <span>时长 43.93s</span>
+                    <span>存活 224 天</span>
+                    <span>Hook 妈妈视角功能栈</span>
+                    <span>CTA Order now</span>
+                  </div>
+                  <div class="actions">
+                    <a href="https://www.facebook.com/ads/library/?id=24782434074768751" target="_blank" rel="noopener">广告库</a>
+                    <a href="by_ad/24782434074768751/video.mp4" target="_blank" rel="noopener">视频源</a>
+                    <a href="https://store.tineco.com/products/tineco-floor-one-s9-artist-pro-wet-dry-vacuum-cleaner" target="_blank" rel="noopener">落地页</a>
+                  </div>
+                </div>
+
+                <div class="detail-panel">
+                  <div class="tab-bar">
+                    <button class="tab is-active" type="button" data-tab="why">为什么它能打</button>
+                    <button class="tab" type="button" data-tab="how">具体怎么拍的</button>
+                    <button class="tab" type="button" data-tab="remake">我们怎么复刻</button>
+                  </div>
+                  <div class="tab-shell">
+                    
+          <section class="tab-panel is-active" data-tab-panel="why">
+            <div class="spotlight">
+              <span class="spotlight-label">这条为什么值得看</span>
+              <p>这条适合学习如何把复杂功能压成屏幕字：vacuum+mop、zero tangle、smart separation、no ick factor。</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Transcript Source</h4>
+                <p>音轨转写缺失有效口播；本条以屏幕字、广告正文和关键帧为主。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Teardown Mode</h4>
+                <p>visual-primary</p>
+              </div>
+              <div class="detail-card">
+                <h4>为什么它能打</h4>
+                <p>它把复杂卖点拆成一串低认知负担的字幕。HIZERO 的“无吸力、滚刷、清污、固液”也需要这样被拆短。</p>
+              </div>
+              <div class="detail-card">
+                <h4>Hook 判断</h4>
+                <p>开头用孩子/家庭声音和“我能同时吸尘拖地”提问制造共鸣，随后每个镜头只讲一个功能点。</p>
+              </div>
+              <div class="detail-card">
+                <h4>结构判断</h4>
+                <p>家庭混乱 -&gt; 一遍吸洗 -&gt; 不缠毛 -&gt; 轻松滑行 -&gt; 低位/角落 -&gt; 自清洁 -&gt; smart separation/no ick。</p>
+              </div>
+              <div class="detail-card">
+                <h4>说服机制</h4>
+                <ul class="mini-list"><li>妈妈视角把功能翻译成省时间、省心、少恶心。</li><li>屏幕字承担主要信息，适合静音浏览。</li><li>smart separation/no ick factor 是 HIZERO 固液分离可以借的表达。</li></ul>
+              </div>
+              <div class="detail-card">
+                <h4>Offer 结构</h4>
+                <p>Amazon/订单 CTA，评论/折扣型 creator 逻辑明显。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="how">
+            <div class="detail-card detail-wide"><h4>关键帧证据</h4><p>关键帧显示 creator 家庭场景、功能字幕、机器推行、污水/固体分离和自清洁画面。</p><div class="keyframe-strip"><img src="by_ad/24782434074768751/contact_sheet.jpg" alt="keyframe contact sheet" /></div><ul class="mini-list"><li>屏幕字结构值得借</li><li>冷启动污渍不够强</li><li>适合做多版本字幕素材</li></ul></div>
+            <div class="detail-card detail-wide">
+              <h4>口播事实时间轴</h4>
+              <p>无可靠口播，按 visual-primary 处理。</p>
+            </div>
+            
+            <div class="detail-card detail-wide">
+              <h4>时间轴拉片</h4>
+              <div class="table-wrap"><table><thead><tr><th>时间</th><th>功能段</th><th>内容</th><th>英文脚本（音轨优先）</th><th>为什么重要</th></tr></thead><tbody><tr><td>0-5s</td><td>hook</td><td>家庭混乱/孩子声音 + 同时吸尘拖地的问题。</td><td></td><td>建立妈妈视角的时间压力。</td></tr><tr><td>5-18s</td><td>feature stack</td><td>一遍吸洗、不缠毛、轻松滑行。</td><td></td><td>用短字幕快速堆证据。</td></tr><tr><td>18-33s</td><td>objection</td><td>低位、角落、自清洁。</td><td></td><td>回答日常使用疑虑。</td></tr><tr><td>33-44s</td><td>maintenance</td><td>smart separation/no ick factor 收口。</td><td></td><td>把维护问题转成优势。</td></tr></tbody></table></div>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>视觉工程</h4>
+                <p>creator 家庭 UGC，镜头不重但信息密度高。每个画面叠一个短卖点，适合制作多变体素材。</p>
+              </div>
+              <div class="detail-card">
+                <h4>留存假设</h4>
+                <p>家庭视角和功能栈对妈妈/宠物家庭有效；如果没有强污渍，冷启动冲击偏弱。</p>
+              </div>
+            </div>
+          </section>
+        
+                    
+          <section class="tab-panel" data-tab-panel="remake">
+            <div class="action-grid">
+              <div class="action-card steal">
+                <span class="action-label">值得借</span>
+                <p>借 smart separation/no ick factor 这类短标签，把固液分离讲成“不恶心、不脏手”。</p>
+              </div>
+              <div class="action-card avoid">
+                <span class="action-label">不要照抄</span>
+                <p>不要堆太多参数；每个 3 秒镜头只讲一个用户利益。</p>
+              </div>
+              <div class="action-card recipe">
+                <span class="action-label">给视频制作的需求单</span>
+                <div class="brief-block"><div class="brief-section"><h5>拍摄目标</h5><p>把 HIZERO 技术拆成静音浏览也能懂的屏幕字。</p></div><div class="brief-section"><h5>脚本要求</h5><ul class="mini-list"><li>开头用家庭混乱声或孩子弄脏地面。</li><li>每个镜头只给一个短字幕：不回抹、清水擦、固液分离、不脏手。</li><li>最后用白袜/纸巾验证收口。</li></ul></div><div class="brief-section"><h5>分镜要求</h5><ul class="mini-list"><li>家庭 mess</li><li>HIZERO 一遍过</li><li>不缠毛/不扬尘</li><li>污水箱</li><li>固体仓</li><li>白袜</li></ul></div><div class="brief-section"><h5>素材要求</h5><ul class="mini-list"><li>家庭厨房/客厅</li><li>孩子/宠物道具</li><li>HIZERO</li><li>字幕模板</li></ul></div><div class="brief-section"><h5>剪辑要求</h5><ul class="mini-list"><li>30-40 秒</li><li>字幕每条不超过 8 个中文字</li><li>镜头按卖点切分</li><li>可无口播版本</li></ul></div></div>
+              </div>
+              <div class="action-card test">
+                <span class="action-label">下一步测试</span>
+                <p>测试无口播字幕版 vs creator 口播版，观察静音环境下的视频完成率。</p>
+              </div>
+            </div>
+          </section>
+        
+                  </div>
+                </div>
+              </div>
+            </section>
+            
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.video-card'));
+    const panels = Array.from(document.querySelectorAll('.detail-workspace'));
+    const filterChips = Array.from(document.querySelectorAll('.filter-chip'));
+
+    function activatePanel(targetId) {
+      cards.forEach(card => card.classList.toggle('is-active', card.dataset.target === targetId));
+      panels.forEach(panel => panel.classList.toggle('is-active', panel.id === targetId));
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => activatePanel(card.dataset.target));
+    });
+
+    panels.forEach(panel => {
+      const tabs = Array.from(panel.querySelectorAll('.tab'));
+      const tabPanels = Array.from(panel.querySelectorAll('.tab-panel'));
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(x => x.classList.toggle('is-active', x === tab));
+          tabPanels.forEach(tp => tp.classList.toggle('is-active', tp.dataset.tabPanel === tab.dataset.tab));
+        });
+      });
+    });
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach(c => c.classList.toggle('is-active', c === chip));
+        const value = chip.dataset.filter;
+        cards.forEach(card => {
+          const visible = value === 'all' || card.dataset.priority === value || card.dataset.fit === value;
+          card.style.display = visible ? 'grid' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
